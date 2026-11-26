@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encurtador de Links</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Encurtador de Links</h1>
+        <p>Transforme links longos em links curtos e fáceis de compartilhar.</p>
+        
+        <form id="form-url">
+            <input type="url" id="input-url" placeholder="Cole seu link longo aqui..." required>
+            <button type="submit" id="btn-encurtar">Encurtar</button>
+        </form>
+
+        <!-- Área onde o resultado vai aparecer -->
+        <div id="resultado" class="hidden">
+            <p>Seu link curto:</p>
+            <div class="link-group">
+                <a href="#" id="link-curto" target="_blank"></a>
+                <button id="btn-copiar">Copiar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('form-url');
+        const inputUrl = document.getElementById('input-url');
+        const btnEncurtar = document.getElementById('btn-encurtar');
+        const resultado = document.getElementById('resultado');
+        const linkCurto = document.getElementById('link-curto');
+        const btnCopiar = document.getElementById('btn-copiar');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Impede a página de recarregar
+            
+            const originalUrl = inputUrl.value;
+            btnEncurtar.innerText = "Encurtando...";
+            btnEncurtar.disabled = true;
+
+            try {
+                // Faz a chamada para a sua API no server.js
+                const response = await fetch('http://localhost:3000/api/shorten', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ originalUrl })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Monta a URL completa com o domínio local
+                    const urlFinal = `http://localhost:3000/${data.shortUrl}`;
+                    
+                    linkCurto.href = urlFinal;
+                    linkCurto.innerText = urlFinal;
+                    resultado.classList.remove('hidden');
+                } else {
+                    alert("Erro ao encurtar o link.");
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Erro de conexão com o servidor.");
+            } finally {
+                btnEncurtar.innerText = "Encurtar";
+                btnEncurtar.disabled = false;
+            }
+        });
+
+        // Função para copiar o link
+        btnCopiar.addEventListener('click', () => {
+            navigator.clipboard.writeText(linkCurto.href);
+            btnCopiar.innerText = "Copiado!";
+            setTimeout(() => {
+                btnCopiar.innerText = "Copiar";
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
